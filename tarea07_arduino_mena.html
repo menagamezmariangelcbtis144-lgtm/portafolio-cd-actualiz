@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tarea 07 – Componentes de Arduino · Mena</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --azul-claro:   #dbeafe;
+      --azul-medio:   #bfdbfe;
+      --azul-oscuro:  #93c5fd;
+      --azul-acento:  #3b82f6;
+      --azul-profundo:#1d4ed8;
+      --blanco:       #ffffff;
+      --negro:        #111827;
+      --gris:         #6b7280;
+      --verde-arduino:#00878a;
+      --verde-claro:  #d1fae5;
+      --sombra:       rgba(59,130,246,0.18);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--azul-claro);
+      color: var(--negro);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── HEADER ── */
+    .portada {
+      background: linear-gradient(145deg, #e0f2ff 0%, #bae6fd 30%, #7dd3fc 60%, #93c5fd 100%);
+      padding: 52px 40px 44px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .portada::before, .portada::after {
+      content: ''; position: absolute; border-radius: 50%; opacity: .35;
+    }
+    .portada::before { width:320px;height:320px;background:radial-gradient(circle,#ffffff 0%,#bae6fd 40%,transparent 70%);top:-80px;left:-80px; }
+    .portada::after  { width:260px;height:260px;background:radial-gradient(circle,#ffffff 0%,#7dd3fc 40%,transparent 70%);bottom:-60px;right:-60px; }
+    .portada-inner { position: relative; z-index: 1; }
+    .portada-shine { position:absolute;top:0;left:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 40%, rgba(255,255,255,0.55) 0%, rgba(186,230,253,0.2) 45%, transparent 70%);pointer-events:none;z-index:0; }
+
+    .label-tarea { font-size:.75rem;font-weight:500;letter-spacing:.25em;text-transform:uppercase;color:var(--azul-profundo);margin-bottom:8px;opacity:.8; }
+    .titulo-principal { font-family:'Playfair Display',serif;font-size:clamp(2rem,6vw,3.8rem);font-weight:900;line-height:1.05;color:var(--azul-profundo);letter-spacing:-.02em;margin-bottom:6px; }
+    .subtitulo { font-size:clamp(.95rem,2vw,1.2rem);font-weight:400;color:#2563eb;letter-spacing:.06em;text-transform:uppercase;margin-bottom:18px; }
+    .divider { width:60px;height:3px;background:var(--azul-acento);border-radius:2px;margin:0 auto 18px;opacity:.6; }
+    .autor { font-family:'Playfair Display',serif;font-size:clamp(1.1rem,2.5vw,1.5rem);font-weight:700;color:var(--azul-profundo); }
+
+    /* ── BOTÓN REGRESAR ── */
+    .btn-regresar {
+      display:inline-flex;align-items:center;gap:8px;
+      background:var(--blanco);
+      border:2px solid var(--azul-oscuro);
+      border-radius:50px;
+      padding:10px 22px;
+      color:var(--azul-profundo);
+      font-size:.88rem;font-weight:500;
+      text-decoration:none;
+      transition:background .25s,transform .2s,box-shadow .25s;
+      box-shadow:0 2px 10px var(--sombra);
+      margin-top:22px;
+      cursor:pointer;
+    }
+    .btn-regresar:hover { background:var(--azul-acento);color:var(--blanco);transform:translateY(-3px);box-shadow:0 8px 22px var(--sombra); }
+    .btn-regresar svg { width:18px;height:18px; }
+
+    /* ── CONTENIDO PRINCIPAL ── */
+    .contenido { background:linear-gradient(180deg,#cce8ff 0%,#dff0ff 50%,#eaf6ff 100%);padding:60px 40px;flex:1;position:relative; }
+    .contenido::before { content:"";position:absolute;top:0;left:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 20%, rgba(255,255,255,0.6) 0%, rgba(186,230,253,0.15) 50%, transparent 75%);pointer-events:none; }
+    .inner { position:relative;z-index:1;max-width:1100px;margin:0 auto; }
+
+    /* ── INTRO BANNER ── */
+    .intro-banner {
+      background: linear-gradient(135deg,#00878a 0%, #006d70 60%, #004d50 100%);
+      border-radius: 20px;
+      padding: 36px 40px;
+      color:#fff;
+      display:flex;
+      align-items:center;
+      gap:32px;
+      margin-bottom: 48px;
+      box-shadow: 0 8px 32px rgba(0,135,138,.3);
+      overflow:hidden;
+      position:relative;
+    }
+    .intro-banner::before { content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;background:radial-gradient(circle,rgba(255,255,255,.12) 0%,transparent 70%);border-radius:50%; }
+    .intro-icon { flex-shrink:0; }
+    .intro-icon svg { width:80px;height:80px; }
+    .intro-text h2 { font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;margin-bottom:10px; }
+    .intro-text p { font-size:.95rem;opacity:.9;line-height:1.7;max-width:600px; }
+
+    /* ── SECCIÓN TÍTULO ── */
+    .seccion-titulo { font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--azul-profundo);text-align:center;margin-bottom:12px;letter-spacing:-.01em; }
+    .seccion-desc { text-align:center;color:var(--gris);font-size:.95rem;margin-bottom:36px; }
+
+    /* ── GRID COMPONENTES ── */
+    .componentes-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;margin-bottom:60px; }
+
+    .comp-card {
+      background:var(--blanco);
+      border-radius:20px;
+      overflow:hidden;
+      box-shadow:0 4px 24px var(--sombra);
+      border:1.5px solid #e0eeff;
+      display:flex;flex-direction:column;
+      transition:transform .25s,box-shadow .25s;
+    }
+    .comp-card:hover { transform:translateY(-6px);box-shadow:0 14px 36px rgba(59,130,246,.22); }
+
+    .comp-img { width:100%;height:180px;overflow:hidden;border-bottom:2px solid var(--azul-medio);display:flex;align-items:center;justify-content:center;background:#f8faff; }
+    .comp-img img { width:100%;height:100%;object-fit:cover; }
+
+    .comp-body { padding:22px 24px 24px;display:flex;flex-direction:column;gap:8px;flex:1; }
+    .comp-tag { font-size:.7rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--azul-acento); }
+    .comp-body h3 { font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;color:var(--negro);line-height:1.3; }
+    .comp-body > p { font-size:.9rem;color:var(--gris);line-height:1.6; }
+
+    /* ── PUNTOS CLAVE ── */
+    .puntos-clave { margin-top:10px; }
+    .puntos-clave h4 { font-size:.82rem;font-weight:600;color:var(--azul-profundo);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px; }
+    .puntos-lista { list-style:none;display:flex;flex-direction:column;gap:6px; }
+    .puntos-lista li { display:flex;align-items:flex-start;gap:8px;font-size:.85rem;color:var(--negro); }
+    .punto-dot { flex-shrink:0;width:18px;height:18px;background:var(--azul-acento);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:1px; }
+    .punto-dot svg { width:10px;height:10px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round; }
+
+    /* ── SECCIÓN PUNTOS CLAVE GLOBAL ── */
+    .puntos-globales {
+      background: var(--blanco);
+      border-radius:20px;
+      padding:36px 40px;
+      box-shadow:0 4px 24px var(--sombra);
+      border:1.5px solid #e0eeff;
+      margin-bottom:48px;
+    }
+    .puntos-globales h2 { font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--azul-profundo);margin-bottom:6px; }
+    .puntos-globales .subtxt { font-size:.9rem;color:var(--gris);margin-bottom:24px; }
+    .tips-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px; }
+    .tip-item {
+      background:linear-gradient(135deg,#eff6ff 0%,#dbeafe 100%);
+      border-radius:14px;padding:18px 20px;
+      border-left:4px solid var(--azul-acento);
+      display:flex;flex-direction:column;gap:6px;
+    }
+    .tip-num { font-size:.7rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--azul-acento); }
+    .tip-item h4 { font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--azul-profundo); }
+    .tip-item p { font-size:.85rem;color:var(--gris);line-height:1.55; }
+
+    /* ── FOOTER ── */
+    footer { background:var(--azul-profundo);color:#eff6ff;padding:28px 40px;text-align:center;display:flex;flex-direction:column;gap:6px; }
+    footer .escuela { font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;letter-spacing:.04em; }
+    footer .esp-footer { font-size:.82rem;opacity:.75;letter-spacing:.1em;text-transform:uppercase; }
+    footer .creador-footer { font-size:.88rem;opacity:.9;font-weight:500; }
+    .footer-fila { display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap; }
+    .footer-sep { opacity:.4;font-size:.9rem; }
+
+    /* ── ANIMACIONES ── */
+    @keyframes fadeInUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+    .comp-card { animation: fadeInUp .5s ease both; }
+    .comp-card:nth-child(2) { animation-delay:.1s }
+    .comp-card:nth-child(3) { animation-delay:.2s }
+    .comp-card:nth-child(4) { animation-delay:.3s }
+    .comp-card:nth-child(5) { animation-delay:.4s }
+    .comp-card:nth-child(6) { animation-delay:.5s }
+    .comp-card:nth-child(7) { animation-delay:.6s }
+    .comp-card:nth-child(8) { animation-delay:.7s }
+
+    @media(max-width:600px){
+      .portada{padding:40px 20px 32px;}
+      .contenido{padding:40px 20px;}
+      .intro-banner{flex-direction:column;padding:28px 24px;text-align:center;}
+      .puntos-globales{padding:24px 20px;}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══ PORTADA ══ -->
+  <header class="portada">
+    <div class="portada-shine"></div>
+    <div class="portada-inner">
+      <p class="label-tarea">Portafolio · Tarea 07</p>
+      <h1 class="titulo-principal">Componentes de Arduino</h1>
+      <p class="subtitulo">Sensores, Actuadores & Hardware Compatible</p>
+      <div class="divider"></div>
+      <p class="autor">Mariangel Mena Gámez</p>
+      <a href="Index.html" class="btn-regresar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5M12 5l-7 7 7 7"/>
+        </svg>
+        Regresar al Portafolio
+      </a>
+    </div>
+  </header>
+
+  <!-- ══ CONTENIDO ══ -->
+  <main class="contenido">
+    <div class="inner">
+
+      <!-- INTRO -->
+      <div class="intro-banner">
+        <div class="intro-icon">
+          <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+            <!-- Placa Arduino -->
+            <rect x="10" y="15" width="60" height="50" rx="5" fill="#006d70"/>
+            <rect x="14" y="19" width="52" height="42" rx="3" fill="#004d50"/>
+            <!-- Chip -->
+            <rect x="25" y="27" width="22" height="20" rx="2" fill="#1a1a2e"/>
+            <text x="36" y="40" text-anchor="middle" font-size="5" fill="#00d4aa" font-family="monospace">ATmega</text>
+            <!-- Pines arriba -->
+            <rect x="20" y="13" width="4" height="7" rx="1" fill="#b0bec5"/>
+            <rect x="27" y="13" width="4" height="7" rx="1" fill="#b0bec5"/>
+            <rect x="34" y="13" width="4" height="7" rx="1" fill="#b0bec5"/>
+            <rect x="41" y="13" width="4" height="7" rx="1" fill="#b0bec5"/>
+            <rect x="48" y="13" width="4" height="7" rx="1" fill="#b0bec5"/>
+            <!-- LED -->
+            <circle cx="58" cy="28" r="4" fill="#22c55e" opacity=".9"/>
+            <circle cx="58" cy="28" r="2" fill="#86efac"/>
+            <!-- USB -->
+            <rect x="10" y="30" width="7" height="12" rx="2" fill="#607d8b"/>
+            <!-- PWR -->
+            <rect x="10" y="46" width="7" height="7" rx="2" fill="#795548"/>
+          </svg>
+        </div>
+        <div class="intro-text">
+          <h2>¿Qué es Arduino?</h2>
+          <p>Arduino es una plataforma de electrónica de código abierto basada en hardware y software fácil de usar. Permite crear proyectos interactivos conectando sensores, actuadores y módulos a su microcontrolador central, el cual lee señales del mundo físico y controla dispositivos con base en la programación.</p>
+        </div>
+      </div>
+
+      <!-- SECCIÓN: SENSORES -->
+      <h2 class="seccion-titulo">Sensores</h2>
+      <p class="seccion-desc">Dispositivos que detectan condiciones físicas del entorno y las convierten en señales eléctricas legibles por Arduino.</p>
+
+      <div class="componentes-grid">
+
+        <!-- HC-SR04 -->
+        <div class="comp-card">
+          <div class="comp-img">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/HC_SR04_Ultrasonic_sensor.jpg/320px-HC_SR04_Ultrasonic_sensor.jpg"
+                 alt="Sensor ultrasónico HC-SR04"
+                 onerror="this.style.display='none';this.parentElement.innerHTML=svgHCSR04();">
+          </div>
+          <div class="comp-body">
+            <span class="comp-tag">Sensor · Distancia</span>
+            <h3>HC-SR04 – Ultrasónico</h3>
+            <p>Mide distancias mediante pulsos de ultrasonido. Emite una señal y calcula el tiempo que tarda en rebotar para determinar la distancia al objeto.</p>
+            <div class="puntos-clave">
+              <h4>Puntos clave</h4>
+              <ul class="puntos-lista">
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Rango de medición: 2 cm a 400 cm</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Pines: VCC, GND, Trig, Echo</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Funciona con 5V; ideal para robots y alarmas</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Fórmula: distancia = (tiempo × velocidad_sonido) / 2</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- DHT11 -->
+        <div class="comp-card">
+          <div class="comp-img">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/DHT11_Humidity_%26_Temperature_Sensor.jpg/320px-DHT11_Humidity_%26_Temperature_Sensor.jpg"
+                 alt="Sensor DHT11 temperatura y humedad"
+                 onerror="this.style.display='none'">
+          </div>
+          <div class="comp-body">
+            <span class="comp-tag">Sensor · Temperatura y Humedad</span>
+            <h3>DHT11 – Temperatura & Humedad</h3>
+            <p>Sensor digital de bajo costo que mide temperatura y humedad relativa del ambiente. Incluye un microcontrolador interno para procesar y enviar datos calibrados.</p>
+            <div class="puntos-clave">
+              <h4>Puntos clave</h4>
+              <ul class="puntos-lista">
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Temperatura: 0°C a 50°C (±2°C)</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Humedad: 20% a 90% (±5%)</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Comunicación: protocolo de 1 solo hilo (Single-Wire)</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Usa la librería <em>DHT.h</em> en el IDE de Arduino</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- PIR -->
+        <div class="comp-card">
+          <div class="comp-img">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/PIR_motion_sensor.jpg/320px-PIR_motion_sensor.jpg"
+                 alt="Sensor PIR de movimiento"
+                 onerror="this.style.display='none'">
+          </div>
+          <div class="comp-body">
+            <span class="comp-tag">Sensor · Movimiento</span>
+            <h3>HC-SR501 – Sensor PIR</h3>
+            <p>Detecta movimiento de cuerpos que emiten calor infrarrojo (personas, animales). Muy usado en sistemas de alarma y automatización del hogar.</p>
+            <div class="puntos-clave">
+              <h4>Puntos clave</h4>
+              <ul class="puntos-lista">
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Ángulo de detección: hasta 120°</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Rango: 3 a 7 metros (ajustable)</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Salida digital: HIGH cuando detecta movimiento</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Requiere tiempo de calibración al encender (20-30 s)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- LDR -->
+        <div class="comp-card">
+          <div class="comp-img">
+            <svg viewBox="0 0 360 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="360" height="180" fill="#fef9c3"/>
+              <circle cx="180" cy="90" r="55" fill="#ca8a04" opacity=".15"/>
+              <circle cx="180" cy="90" r="40" fill="#fbbf24" opacity=".3"/>
+              <!-- Cuerpo LDR -->
+              <circle cx="180" cy="90" r="30" fill="#d97706"/>
+              <circle cx="180" cy="90" r="25" fill="#f59e0b"/>
+              <!-- Espiral interna -->
+              <path d="M165 90 Q170 78 180 78 Q190 78 195 90 Q190 102 180 102 Q170 102 165 90" fill="none" stroke="#78350f" stroke-width="2.5"/>
+              <!-- Pines -->
+              <rect x="174" y="118" width="4" height="30" rx="2" fill="#6b7280"/>
+              <rect x="182" y="118" width="4" height="30" rx="2" fill="#6b7280"/>
+              <!-- Rayos de luz -->
+              <line x1="120" y1="60" x2="145" y2="75" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+              <line x1="108" y1="90" x2="138" y2="90" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+              <line x1="120" y1="120" x2="145" y2="105" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+              <text x="180" y="165" text-anchor="middle" font-size="13" fill="#92400e" font-family="sans-serif" font-weight="bold">LDR · Fotoresistencia</text>
+            </svg>
+          </div>
+          <div class="comp-body">
+            <span class="comp-tag">Sensor · Luz</span>
+            <h3>LDR – Fotoresistencia</h3>
+            <p>Resistencia cuyo valor cambia según la intensidad de luz que recibe. A mayor luz, menor resistencia. Usada para encender luces automáticamente al oscurecer.</p>
+            <div class="puntos-clave">
+              <h4>Puntos clave</h4>
+              <ul class="puntos-lista">
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Señal analógica leída con <code>analogRead()</code></li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Se usa en divisor de voltaje con otra resistencia (10kΩ)</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Valores entre 0 y 1023 (ADC de 10 bits)</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Ideal para proyectos de farolas y alarmas de luz</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- SECCIÓN: ACTUADORES -->
+      <h2 class="seccion-titulo">Actuadores</h2>
+      <p class="seccion-desc">Componentes que convierten las señales eléctricas de Arduino en acciones físicas en el mundo real.</p>
+
+      <div class="componentes-grid">
+
+        <!-- SERVO -->
+        <div class="comp-card">
+          <div class="comp-img">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Micro_servo_01.jpg/320px-Micro_servo_01.jpg"
+                 alt="Servomotor SG90"
+                 onerror="this.style.display='none'">
+          </div>
+          <div class="comp-body">
+            <span class="comp-tag">Actuador · Movimiento</span>
+            <h3>SG90 – Servomotor</h3>
+            <p>Motor con control preciso de posición angular (0°–180°). Utilizado en brazos robóticos, cámaras giratorias y mecanismos de cierre.</p>
+            <div class="puntos-clave">
+              <h4>Puntos clave</h4>
+              <ul class="puntos-lista">
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Control mediante señal PWM de 50 Hz</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>3 cables: rojo (5V), negro (GND), amarillo (señal)</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Usa la librería <em>Servo.h</em></li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Torque: 1.8 kg·cm — ideal para cargas ligeras</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- LED -->
+        <div class="comp-card">
+          <div class="comp-img">
+            <svg viewBox="0 0 360 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="360" height="180" fill="#f0fdf4"/>
+              <!-- Tres LEDs de distintos colores -->
+              <!-- Rojo -->
+              <ellipse cx="110" cy="80" rx="28" ry="32" fill="#fca5a5" opacity=".4"/>
+              <ellipse cx="110" cy="80" rx="20" ry="24" fill="#ef4444"/>
+              <ellipse cx="104" cy="73" rx="6" ry="5" fill="#fca5a5" opacity=".6"/>
+              <rect x="104" y="104" width="4" height="35" rx="2" fill="#6b7280"/>
+              <rect x="112" y="104" width="4" height="30" rx="2" fill="#6b7280"/>
+              <!-- Verde -->
+              <ellipse cx="180" cy="78" rx="28" ry="32" fill="#86efac" opacity=".4"/>
+              <ellipse cx="180" cy="78" rx="20" ry="24" fill="#22c55e"/>
+              <ellipse cx="174" cy="71" rx="6" ry="5" fill="#bbf7d0" opacity=".6"/>
+              <rect x="174" y="102" width="4" height="35" rx="2" fill="#6b7280"/>
+              <rect x="182" y="102" width="4" height="30" rx="2" fill="#6b7280"/>
+              <!-- Azul -->
+              <ellipse cx="250" cy="80" rx="28" ry="32" fill="#93c5fd" opacity=".4"/>
+              <ellipse cx="250" cy="80" rx="20" ry="24" fill="#3b82f6"/>
+              <ellipse cx="244" cy="73" rx="6" ry="5" fill="#bfdbfe" opacity=".6"/>
+              <rect x="244" y="104" width="4" height="35" rx="2" fill="#6b7280"/>
+              <rect x="252" y="104" width="4" height="30" rx="2" fill="#6b7280"/>
+              <text x="180" y="158" text-anchor="middle" font-size="13" fill="#166534" font-family="sans-serif" font-weight="bold">LEDs – Rojo · Verde · Azul</text>
+            </svg>
+          </div>
+          <div class="comp-body">
+            <span class="comp-tag">Actuador · Luz</span>
+            <h3>LED – Diodo Emisor de Luz</h3>
+            <p>Componente básico para indicadores visuales. Existen en múltiples colores y formatos: simples, RGB, de alta potencia o tiras (NeoPixel/WS2812).</p>
+            <div class="puntos-clave">
+              <h4>Puntos clave</h4>
+              <ul class="puntos-lista">
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Siempre usar resistencia limitadora (220–330 Ω)</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Ánodo (+) pata larga → Arduino; Cátodo (−) pata corta → GND</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>PWM (<code>analogWrite</code>) permite variar el brillo</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>LED RGB = 3 canales (R,G,B) = millones de colores</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- BUZZER -->
+        <div class="comp-card">
+          <div class="comp-img">
+            <svg viewBox="0 0 360 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="360" height="180" fill="#fdf4ff"/>
+              <circle cx="180" cy="85" r="52" fill="#a855f7" opacity=".15"/>
+              <circle cx="180" cy="85" r="38" fill="#7c3aed" opacity=".2"/>
+              <circle cx="180" cy="85" r="28" fill="#1e1b4b"/>
+              <circle cx="180" cy="85" r="22" fill="#312e81"/>
+              <circle cx="180" cy="85" r="8" fill="#a855f7" opacity=".7"/>
+              <rect x="174" y="113" width="4" height="32" rx="2" fill="#6b7280"/>
+              <rect x="182" y="113" width="4" height="28" rx="2" fill="#6b7280"/>
+              <!-- Ondas de sonido -->
+              <path d="M220 65 Q235 85 220 105" fill="none" stroke="#a855f7" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+              <path d="M232 55 Q255 85 232 115" fill="none" stroke="#a855f7" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>
+              <path d="M140 65 Q125 85 140 105" fill="none" stroke="#a855f7" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+              <path d="M128 55 Q105 85 128 115" fill="none" stroke="#a855f7" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>
+              <text x="180" y="162" text-anchor="middle" font-size="13" fill="#6d28d9" font-family="sans-serif" font-weight="bold">Buzzer Piezoeléctrico</text>
+            </svg>
+          </div>
+          <div class="comp-body">
+            <span class="comp-tag">Actuador · Sonido</span>
+            <h3>Buzzer – Zumbador Piezoeléctrico</h3>
+            <p>Genera tonos y alarmas sonoras. Existen activos (suenan solos con voltaje) y pasivos (requieren señal de frecuencia variable para generar diferentes tonos).</p>
+            <div class="puntos-clave">
+              <h4>Puntos clave</h4>
+              <ul class="puntos-lista">
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Buzzer activo: basta con <code>digitalWrite(pin, HIGH)</code></li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Buzzer pasivo: usa <code>tone(pin, frecuencia, duración)</code></li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Frecuencia audible: 20 Hz a 20 000 Hz</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Con buzzer pasivo puedes reproducir melodías sencillas</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- MOTOR DC -->
+        <div class="comp-card">
+          <div class="comp-img">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Electric_motor.gif/240px-Electric_motor.gif"
+                 alt="Motor DC"
+                 onerror="this.style.display='none'">
+          </div>
+          <div class="comp-body">
+            <span class="comp-tag">Actuador · Movimiento</span>
+            <h3>Motor DC & Puente H (L298N)</h3>
+            <p>Motor de corriente continua que gira libremente. Se controla con un módulo Puente H (L298N) que permite invertir el sentido de giro y variar la velocidad.</p>
+            <div class="puntos-clave">
+              <h4>Puntos clave</h4>
+              <ul class="puntos-lista">
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>El L298N maneja hasta 2A por canal y 2 motores</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Velocidad controlada con PWM (0–255)</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Nunca conectar el motor directo a Arduino (consume mucha corriente)</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Esencial en robots con ruedas y bandas transportadoras</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- SECCIÓN: MÓDULOS DE COMUNICACIÓN -->
+      <h2 class="seccion-titulo">Módulos de Comunicación</h2>
+      <p class="seccion-desc">Permiten que Arduino se comunique con otros dispositivos de forma inalámbrica o mediante protocolos especializados.</p>
+
+      <div class="componentes-grid">
+
+        <!-- Bluetooth HC-05 -->
+        <div class="comp-card">
+          <div class="comp-img">
+            <svg viewBox="0 0 360 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="360" height="180" fill="#eff6ff"/>
+              <rect x="130" y="30" width="100" height="120" rx="8" fill="#1d4ed8"/>
+              <rect x="136" y="36" width="88" height="108" rx="5" fill="#1e40af"/>
+              <!-- Símbolo Bluetooth -->
+              <path d="M180 55 L200 70 L185 85 L200 100 L180 115 L180 55 Z" fill="none" stroke="#93c5fd" stroke-width="3"/>
+              <line x1="180" y1="55" x2="164" y2="70" stroke="#93c5fd" stroke-width="3"/>
+              <line x1="180" y1="115" x2="164" y2="100" stroke="#93c5fd" stroke-width="3"/>
+              <!-- Pines -->
+              <rect x="145" y="148" width="6" height="16" rx="2" fill="#b0bec5"/>
+              <rect x="156" y="148" width="6" height="16" rx="2" fill="#b0bec5"/>
+              <rect x="167" y="148" width="6" height="16" rx="2" fill="#b0bec5"/>
+              <rect x="178" y="148" width="6" height="16" rx="2" fill="#b0bec5"/>
+              <text x="180" y="172" text-anchor="middle" font-size="9" fill="#1d4ed8" font-family="sans-serif">VCC GND TX RX</text>
+              <text x="60" y="90" text-anchor="middle" font-size="11" fill="#1d4ed8" font-family="sans-serif" font-weight="bold">HC-05</text>
+            </svg>
+          </div>
+          <div class="comp-body">
+            <span class="comp-tag">Comunicación · Bluetooth</span>
+            <h3>HC-05 – Módulo Bluetooth</h3>
+            <p>Permite la comunicación inalámbrica entre Arduino y un smartphone u otro dispositivo Bluetooth. Ideal para controlar proyectos desde una app móvil.</p>
+            <div class="puntos-clave">
+              <h4>Puntos clave</h4>
+              <ul class="puntos-lista">
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Comunicación serial: TX/RX a 9600 baudios por defecto</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Alcance: hasta 10 metros en espacios abiertos</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>RX del módulo trabaja a 3.3V — usar divisor de voltaje</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Configurable con comandos AT (modo maestro/esclavo)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- WiFi ESP8266 -->
+        <div class="comp-card">
+          <div class="comp-img">
+            <svg viewBox="0 0 360 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="360" height="180" fill="#fef3c7"/>
+              <rect x="110" y="25" width="140" height="130" rx="8" fill="#d97706"/>
+              <rect x="116" y="31" width="128" height="118" rx="5" fill="#92400e"/>
+              <!-- Chip ESP -->
+              <rect x="145" y="55" width="70" height="50" rx="4" fill="#1a1a2e"/>
+              <text x="180" y="82" text-anchor="middle" font-size="10" fill="#fbbf24" font-family="monospace">ESP8266</text>
+              <text x="180" y="96" text-anchor="middle" font-size="8" fill="#fde68a" font-family="monospace">WiFi SoC</text>
+              <!-- Antena -->
+              <rect x="238" y="40" width="8" height="60" rx="2" fill="#fbbf24" opacity=".8"/>
+              <!-- Pines -->
+              <rect x="125" y="153" width="5" height="14" rx="2" fill="#b0bec5"/>
+              <rect x="135" y="153" width="5" height="14" rx="2" fill="#b0bec5"/>
+              <rect x="145" y="153" width="5" height="14" rx="2" fill="#b0bec5"/>
+              <rect x="155" y="153" width="5" height="14" rx="2" fill="#b0bec5"/>
+              <rect x="165" y="153" width="5" height="14" rx="2" fill="#b0bec5"/>
+              <text x="50" y="90" text-anchor="middle" font-size="11" fill="#92400e" font-family="sans-serif" font-weight="bold">ESP8266</text>
+            </svg>
+          </div>
+          <div class="comp-body">
+            <span class="comp-tag">Comunicación · WiFi / IoT</span>
+            <h3>ESP8266 – Módulo WiFi</h3>
+            <p>Chip con WiFi integrado que conecta proyectos Arduino a Internet. Puede funcionar de forma autónoma o como módulo esclavo. Fundamental para proyectos IoT.</p>
+            <div class="puntos-clave">
+              <h4>Puntos clave</h4>
+              <ul class="puntos-lista">
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Compatible con redes WiFi 802.11 b/g/n (2.4 GHz)</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Puede enviar datos a plataformas como Blynk o ThingSpeak</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>Opera a 3.3V — NO conectar directamente a 5V</li>
+                <li><span class="punto-dot"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>El NodeMCU integra ESP8266 con puerto USB para programar</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- PUNTOS CLAVE GLOBALES PARA APRENDER -->
+      <div class="puntos-globales">
+        <h2>⚡ Puntos Clave para Aprender sobre Componentes Arduino</h2>
+        <p class="subtxt">Conceptos fundamentales que debes dominar para trabajar con hardware Arduino de forma efectiva.</p>
+        <div class="tips-grid">
+          <div class="tip-item">
+            <span class="tip-num">Tip 01</span>
+            <h4>Señales Digitales vs Analógicas</h4>
+            <p>Las señales digitales son solo 0 o 1 (HIGH/LOW). Las analógicas tienen valores continuos (0–1023). Aprende cuándo usar <code>digitalRead/Write</code> o <code>analogRead/Write</code>.</p>
+          </div>
+          <div class="tip-item">
+            <span class="tip-num">Tip 02</span>
+            <h4>Siempre usa resistencias</h4>
+            <p>Los LEDs y algunos sensores necesitan resistencias limitadoras. Sin ellas puedes dañar el componente o el pin de Arduino. Calcula: R = (Vcc − Vled) / Iled.</p>
+          </div>
+          <div class="tip-item">
+            <span class="tip-num">Tip 03</span>
+            <h4>Alimentación: 3.3V vs 5V</h4>
+            <p>Arduino Uno opera a 5V, pero muchos módulos modernos (ESP8266, sensores I2C) funcionan a 3.3V. Mezclar voltajes sin conversión puede destruir componentes.</p>
+          </div>
+          <div class="tip-item">
+            <span class="tip-num">Tip 04</span>
+            <h4>Protocolos de comunicación</h4>
+            <p>Aprende los 3 protocolos más comunes: UART (TX/RX serial), I2C (SDA/SCL, varios dispositivos en 2 hilos) y SPI (MOSI/MISO/SCK, comunicación rápida).</p>
+          </div>
+          <div class="tip-item">
+            <span class="tip-num">Tip 05</span>
+            <h4>Usa librerías del IDE</h4>
+            <p>El IDE de Arduino tiene un gestor de librerías con miles de drivers para sensores y módulos. Siempre busca la librería oficial antes de escribir código desde cero.</p>
+          </div>
+          <div class="tip-item">
+            <span class="tip-num">Tip 06</span>
+            <h4>Protoboard y conexiones</h4>
+            <p>La protoboard permite probar circuitos sin soldar. Aprende cómo están conectadas sus filas y columnas para evitar cortocircuitos y errores de cableado.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTÓN REGRESAR INFERIOR -->
+      <div style="text-align:center;margin-bottom:20px;">
+        <a href="Index_portafolio_mena.html" class="btn-regresar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5M12 5l-7 7 7 7"/>
+          </svg>
+          Regresar al Portafolio
+        </a>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ══ FOOTER ══ -->
+  <footer>
+    <span class="escuela">Centro de Bachillerato Tecnológico Industrial y de Servicios 144</span>
+    <div class="footer-fila">
+      <span class="esp-footer">Especialidad: Inteligencia Artificial</span>
+      <span class="footer-sep">|</span>
+      <span class="creador-footer">Alumno: Mariangel Mena Gámez</span>
+    </div>
+  </footer>
+
+</body>
+</html>
